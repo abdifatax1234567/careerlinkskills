@@ -1,0 +1,10 @@
+import { createFileRoute } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Search } from 'lucide-react';
+import { directoryOptions } from '@/lib/career-queries';
+import { pageHead } from '@/lib/career';
+import { MentorCard } from '@/components/directory-cards';
+import { PageHeading, EmptyState } from '@/components/forms';
+export const Route=createFileRoute('/mentors/')({head:()=>pageHead('Find a mentor','Connect with mentors for local career guidance and professional networks in Kenya.'),loader:({context})=>context.queryClient.ensureQueryData(directoryOptions),component:Mentors});
+function Mentors(){const {data}=useSuspenseQuery(directoryOptions);const [q,setQ]=useState('');const [available,setAvailable]=useState(false);const list=data.mentors.filter(m=>(!available||m.available)&&`${m.name} ${m.title} ${m.expertise.join(' ')}`.toLowerCase().includes(q.toLowerCase()));return <><PageHeading eyebrow="You don’t have to do it alone" title="Good guidance. Greater possibilities." description="Meet professionals who can help you navigate your next chapter."/><div className="container-shell pb-16"><div className="filter-bar"><div className="relative flex-1"><Search size={18} className="absolute left-3 top-3 text-muted-foreground"/><input aria-label="Search mentors" className="field pl-10" placeholder="Search by name, expertise, or skill" value={q} onChange={e=>setQ(e.target.value)}/></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={available} onChange={e=>setAvailable(e.target.checked)}/>Available only</label></div><p className="text-xs text-muted-foreground mb-6">{list.length} mentors · Fictional sample profiles are clearly marked.</p>{list.length?<div className="listing-grid">{list.map(m=><MentorCard key={m.id} mentor={m}/>)}</div>:<EmptyState>No mentors match your search.</EmptyState>}</div></>;}

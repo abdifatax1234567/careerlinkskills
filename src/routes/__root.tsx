@@ -8,7 +8,13 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, useCallback, type ReactNode } from "react";
+import type { User } from '@supabase/supabase-js';
+import { supabase } from '@/integrations/supabase/client';
+import { AuthProvider } from '@/components/auth-context';
+import { Header, Footer } from '@/components/site-shell';
+import type { Profile, AccountRole } from '@/lib/career';
+import { Toaster } from 'sonner';
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -81,11 +87,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "CareerLink — Careers without borders" },
+      { name: "description", content: "Local experience and professional networks for displaced talent in Kenya." },
+      { name: "author", content: "CareerLink" },
+      { property: "og:title", content: "CareerLink — Careers without borders" },
+      { property: "og:description", content: "Local experience and professional networks for displaced talent in Kenya." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -96,6 +102,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -120,11 +127,36 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const [user,setUser]=useState<User|null>(null);
+  const [profile,setProfile]=useState<Profile|null>(null);
+  const [role,setRole]=useState<AccountRole|null>(null);
+  const [loading,setLoading]=useState(true);
+  const refresh=useCallback(async()=>{
+    const {data}=await supabase.auth.getUser();
+    setUser(data.user);
+    if(data.user){
+      const [p,r]=await Promise.all([supabase.from('profiles').select('*').eq('id',data.user.id).maybeSingle(),supabase.from('user_roles').select('role').eq('user_id',data.user.id).maybeSingle()]);
+      setProfile(p.data);setRole(r.data?.role??null);
+    }else{setProfile(null);setRole(null);}
+    setLoading(false);
+  },[]);
+  useEffect(()=>{
+    void refresh();
+    const {data:{subscription}}=supabase.auth.onAuthStateChange(event=>{
+      if(event!=='SIGNED_IN'&&event!=='SIGNED_OUT'&&event!=='USER_UPDATED')return;
+      if(event==='SIGNED_OUT'){setUser(null);setProfile(null);setRole(null);}
+      setTimeout(()=>{void refresh();void router.invalidate();if(event!=='SIGNED_OUT')void queryClient.invalidateQueries();},0);
+    });
+    return ()=>subscription.unsubscribe();
+  },[refresh,router,queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthProvider value={{user,profile,role,loading,refresh}}>
+        <Header/><main><Outlet /></main><Footer/>
+        <Toaster richColors position="top-right"/>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

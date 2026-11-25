@@ -1,23 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { ArrowRight, BriefcaseBusiness, Users, UserRoundPlus, Sparkles, ShieldCheck, Globe2, Check, Quote } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { OpportunityCard, MentorCard } from '@/components/directory-cards';
+import { directoryOptions } from '@/lib/career-queries';
+import { pageHead } from '@/lib/career';
+import hero from '@/assets/careerlink-hero.asset.json';
+export const Route=createFileRoute('/')({head:()=>pageHead('Your skills have no borders','Connect with career opportunities, mentors and professional networks for skilled displaced talent in Kenya.'),loader:({context})=>context.queryClient.ensureQueryData(directoryOptions),component:Index});
+function Index(){const {data}=useSuspenseQuery(directoryOptions);return <><section className="hero"><img className="hero-photo" src={hero.url} alt="African professionals sharing ideas at a bright collaborative workspace"/><div className="container-shell hero-content animate-arrive"><div className="hero-label"><Globe2 size={13}/>UNLOCKING DISPLACED TALENT IN KENYA</div><h1>Your Skills Have<br/>No Borders.<br/><span>Your Future Has<br/>No Limits.</span></h1><p className="hero-description">Connect with opportunities, mentors, and networks that<br className="hidden sm:block"/> recognize your potential. Your next chapter starts here.</p><div className="hero-actions"><Button size="lg" className="h-12 px-5" asChild><Link to="/opportunities"><BriefcaseBusiness/>Find Opportunities <ArrowRight/></Link></Button><Button size="lg" variant="hero" className="h-12 px-5" asChild><Link to="/mentors"><Users/>Find a Mentor</Link></Button></div><p className="hero-note"><ShieldCheck size={15}/>Built for skilled refugees and displaced professionals.</p></div></section><div className="container-shell"><div className="stats">{[{number:'Talent',label:'Beyond borders',icon:Globe2},{number:'Experience',label:'Pathways to local careers',icon:BriefcaseBusiness},{number:'Connection',label:'Mentors who understand',icon:Users},{number:'Opportunity',label:'An inclusive future',icon:Sparkles}].map(s=><div className="stat" key={s.number}><strong>{s.number}</strong><span>{s.label}</span></div>)}</div></div><section className="section-space"><div className="container-shell"><div className="text-center"><p className="eyebrow">Your next chapter, made possible</p><h2 className="section-heading">A simple path to new possibilities</h2><p className="section-description">You bring the talent. We help you make the connections.</p></div><div className="steps">{[{icon:UserRoundPlus,title:'Tell your story',text:'Create a professional profile that brings your skills, experience, and ambitions to life.'},{icon:Users,title:'Build your network',text:'Connect with mentors who offer local insight, career guidance, and a new perspective.'},{icon:BriefcaseBusiness,title:'Find your opportunity',text:'Explore internships, fellowships, and jobs that help you take your next step.'}].map((s,i)=><div key={s.title}><div className="step-icon"><s.icon size={25}/><span className="step-number">{i+1}</span></div><h3 className="text-base font-bold">{s.title}</h3><p className="section-description text-[13px] max-w-xs mx-auto">{s.text}</p></div>)}</div></div></section><section className="section-space bg-muted/55 border-y border-border"><div className="container-shell"><div className="section-top"><div><p className="eyebrow">Open doors. New beginnings.</p><h2 className="section-heading">Opportunities to move you forward</h2><p className="section-description">Find local experience that builds on what you already know.</p></div><Button variant="outline" asChild><Link to="/opportunities">View all opportunities <ArrowRight/></Link></Button></div><div className="listing-grid">{data.opportunities.slice(0,3).map(o=><OpportunityCard key={o.id} opportunity={o}/>)}</div><p className="sample mt-4">Illustrative sample opportunities · Not actual vacancies</p></div></section><section className="section-space"><div className="container-shell"><div className="section-top"><div><p className="eyebrow">A little guidance goes a long way</p><h2 className="section-heading">Meet the people in your corner</h2><p className="section-description">Local knowledge. Shared experience. Meaningful connections.</p></div><Button variant="outline" asChild><Link to="/mentors">Explore all mentors <ArrowRight/></Link></Button></div><div className="listing-grid">{data.mentors.slice(0,3).map(m=><MentorCard key={m.id} mentor={m}/>)}</div></div></section><section className="section-space bg-secondary/55"><div className="container-shell text-center"><p className="eyebrow">Every journey deserves a chance</p><Quote className="mx-auto text-primary mt-5" size={28}/><blockquote className="quote">“I didn’t need to start from zero. I needed someone to see the experience I already had.”</blockquote><p className="text-sm font-bold">A professional’s next chapter</p><p className="sample mt-2">Illustrative testimonial · Not a real user endorsement</p></div></section><section className="section-space"><div className="container-shell flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6"><div><p className="eyebrow">Your talent belongs here</p><h2 className="section-heading">Let’s build what comes next.</h2><p className="section-description">A community where skills matter more than borders.</p><p className="flex items-center gap-2 text-xs text-muted-foreground mt-4"><Check size={14} className="text-success"/>Free to join <span className="mx-2">·</span><Check size={14} className="text-success"/>Open to professionals, mentors & employers</p></div><Button size="lg" className="h-12" asChild><Link to="/auth" search={{mode:'signup'}}>Join CareerLink <ArrowRight/></Link></Button></div></section></>;}

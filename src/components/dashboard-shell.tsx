@@ -1,0 +1,5 @@
+import type { ReactNode } from 'react';
+import { Link } from '@tanstack/react-router';
+import { LayoutDashboard, UserRound, Building2, MessageSquare, Shield, BriefcaseBusiness } from 'lucide-react';
+import { useAuth } from './auth-context';
+export function DashboardShell({children}:{children:ReactNode}) { const {role}=useAuth();return <div className="container-shell dashboard-layout"><aside><p className="eyebrow px-3 mb-4">Your workspace</p><nav aria-label="Dashboard navigation" className="dashboard-nav"><Link to="/dashboard"><LayoutDashboard size={18}/>Overview</Link><Link to="/profile"><UserRound size={18}/>My profile</Link><Link to="/manage">{role==='admin'?<Shield size={18}/>:role==='employer'?<Building2 size={18}/>:<MessageSquare size={18}/>} {role==='admin'?'Administration':role==='employer'?'Manage hiring':role==='mentor'?'Mentor workspace':'Requests & support'}</Link><Link to="/opportunities"><BriefcaseBusiness size={18}/>Opportunities</Link></nav></aside><div className="min-w-0">{children}</div></div>; }

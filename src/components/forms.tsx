@@ -1,0 +1,5 @@
+import type { InputHTMLAttributes, TextareaHTMLAttributes, ReactNode } from 'react';
+export function Field({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & {label:string}) { return <label className="field-label">{label}<input className="field" {...props}/></label>; }
+export function TextField({ label, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement> & {label:string}) { return <label className="field-label">{label}<textarea className="field min-h-24" {...props}/></label>; }
+export function EmptyState({children}:{children:ReactNode}) { return <div className="empty-state">{children}</div>; }
+export function PageHeading({eyebrow,title,description}:{eyebrow:string;title:string;description:string}) { return <div className="page-heading"><div className="container-shell"><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="section-description">{description}</p></div></div>; }
