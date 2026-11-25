@@ -62,6 +62,7 @@ export type Database = {
           bio: string
           expertise: string[]
           id: string
+          is_public: boolean
           is_sample: boolean
           location: string
           name: string
@@ -74,6 +75,7 @@ export type Database = {
           bio?: string
           expertise?: string[]
           id?: string
+          is_public?: boolean
           is_sample?: boolean
           location?: string
           name: string
@@ -86,6 +88,7 @@ export type Database = {
           bio?: string
           expertise?: string[]
           id?: string
+          is_public?: boolean
           is_sample?: boolean
           location?: string
           name?: string
@@ -202,6 +205,7 @@ export type Database = {
         Row: {
           description: string
           id: string
+          is_public: boolean
           is_sample: boolean
           location: string
           name: string
@@ -211,6 +215,7 @@ export type Database = {
         Insert: {
           description?: string
           id?: string
+          is_public?: boolean
           is_sample?: boolean
           location?: string
           name: string
@@ -220,6 +225,7 @@ export type Database = {
         Update: {
           description?: string
           id?: string
+          is_public?: boolean
           is_sample?: boolean
           location?: string
           name?: string
