@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Public mentor and organization reads require explicit `is_public` opt-in, defaulting to false; existing owner/admin policies retain private workspace access.
+- Every shared-navigation destination must have a real route; unfinished management routes reuse the working workspace rather than importing absent modules.
